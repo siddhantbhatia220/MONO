@@ -78,7 +78,7 @@ export async function createItem(input: CreateItemInput): Promise<Item> {
         id: nanoid(),
         type: 'CREATE',
         itemId: item.id,
-        payload: item,
+        payload: { ...item },
         timestamp: Date.now(),
       })
     })

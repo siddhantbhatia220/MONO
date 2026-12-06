@@ -12,6 +12,7 @@ import { BitChatP2PMeshSync } from './p2pMeshSync'
 import { getQueuedMutations, dequeueMutation } from './syncQueue'
 import { apiClient } from '../api/apiClient'
 import { useAuthStore } from '../store/authStore'
+import * as Y from 'yjs'
 
 export class SyncManager {
   private static instance: SyncManager | null = null
@@ -67,18 +68,18 @@ export class SyncManager {
   }
 
   private setupYjsObserver() {
-    const itemsMap = this.crdtDoc.doc.getMap('items')
+    const itemsMap = this.crdtDoc.doc.getMap<Y.Map<unknown>>('items')
     itemsMap.observe(async (event) => {
       const db = await getDB()
       const tx = db.transaction('items', 'readwrite')
       const store = tx.objectStore('items')
 
       for (const itemId of event.keysChanged) {
-        const yItem = itemsMap.get(itemId) as any
+        const yItem = itemsMap.get(itemId)
         if (yItem) {
           // Reconstruct the item object from Yjs Map
-          const item: Partial<Item> = {}
-          yItem.forEach((val: any, key: string) => {
+          const item: Partial<Item> & Record<string, unknown> = {}
+          yItem.forEach((val: unknown, key: string) => {
             if (key === 'properties') {
               try {
                 item.properties = typeof val === 'string' ? JSON.parse(val) : val
@@ -86,7 +87,7 @@ export class SyncManager {
                 item.properties = {}
               }
             } else {
-              item[key as keyof Omit<Item, 'properties'>] = val
+              item[key] = val
             }
           })
 
