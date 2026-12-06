@@ -52,7 +52,7 @@ export function AuthModal() {
 
   return (
     <Modal
-      open={activeModal === ('auth' as unknown as string)}
+      open={activeModal === 'auth'}
       onClose={closeModal}
       title={mode === 'login' ? 'Sign In to MONO' : 'Create Account'}
       description="Connect to your MONO account for multi-user collaboration and cloud sync."

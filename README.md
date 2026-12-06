@@ -56,7 +56,6 @@ graph TD
   - **Timeline View**: Visual gantt-style project scheduling.
 - 🔍 **Fuzzy Search & Filters**: Universal query engine and smart tag filter bar.
 - 📲 **Native PWA Support**: Installable application with offline fallback and standalone app window integration.
-- 🤖 **Automated Engineering Journal**: Integrated Python automated daily commit and logging script (`scripts/daily_commit.py`).
 
 ---
 

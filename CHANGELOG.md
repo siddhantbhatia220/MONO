@@ -11,6 +11,10 @@ MONO uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Changes staged for the next release.
 
+### Changed
+
+- **Daily commit automation** — selects one to three distinct journal updates per scheduled run and commits each update separately.
+
 ---
 
 ## [0.1.0] — 2026-07-12

@@ -17,6 +17,8 @@ type ModalId =
   | 'import-data'
   | 'insights'
   | 'automations'
+  | 'auth'
+  | 'invite-member'
   | null
 
 interface Toast {

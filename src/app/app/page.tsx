@@ -14,14 +14,16 @@ import React, { useEffect, useState } from 'react'
 import dynamic from 'next/dynamic'
 
 import { AnimatePresence, motion } from 'framer-motion'
-import { AlertCircle, CheckCircle2, Info, Menu } from 'lucide-react'
+import { AlertCircle, CheckCircle2, Info, LogOut, Menu, User, UserPlus } from 'lucide-react'
 
 import { createWorkspace, listWorkspaces } from '@/lib/db/workspaces'
 import { useIsMobile } from '@/lib/hooks/useIsMobile'
 import { filterItems } from '@/lib/search/fuzzySearch'
 import { useAppStore } from '@/lib/store/appStore'
+import { useAuthStore } from '@/lib/store/authStore'
 import { useItemStore } from '@/lib/store/itemStore'
 import { useUIStore } from '@/lib/store/uiStore'
+import { SyncManager } from '@/lib/sync/syncManager'
 import { ViewMode } from '@/lib/types/view'
 import { SHORTCUTS } from '@/lib/utils/keyboard'
 

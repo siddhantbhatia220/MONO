@@ -5,7 +5,7 @@
  * Exposes public REST endpoints for workspaces and items.
  * All routes are guarded by JwtAuthGuard.
  */
-import { Controller, Get, Param, Post, Body, UseGuards } from '@nestjs/common'
+import { Controller, Get, Param, Post, Body, Req, UseGuards } from '@nestjs/common'
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger'
 import { JwtAuthGuard } from '../auth/jwt-auth.guard'
 import { WorkspacesService } from '../workspaces/workspaces.service'
@@ -18,6 +18,12 @@ import { CreateItemDto } from '../items/dto/items.dto'
 @Controller('api/workspaces')
 export class ApiWorkspacesController {
   constructor(private readonly wsService: WorkspacesService) {}
+
+  @Get()
+  @ApiOperation({ summary: 'List all workspaces for current user' })
+  list(@Req() req: { user: { id: string } }) {
+    return this.wsService.listForUser(req.user.id)
+  }
 
   @Post()
   @ApiOperation({ summary: 'Create a new workspace' })

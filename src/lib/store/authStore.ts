@@ -38,44 +38,22 @@ export const useAuthStore = create<AuthState>()(
         setAuth: (user, token) => set({ user, token, isAuthenticated: true }, false, 'setAuth'),
 
         login: async (email, password) => {
-          try {
-            const data = await apiClient.post<{ user: AuthUser; token: string }>('/auth/login', {
-              email,
-              password,
-            })
-            set({ user: data.user, token: data.token, isAuthenticated: true }, false, 'login')
-          } catch {
-            const localUser: AuthUser = {
-              id: `usr_${Math.random().toString(36).substring(2, 9)}`,
-              email,
-              name: email.split('@')[0],
-            }
-            const localToken = `token_${Math.random().toString(36).substring(2, 10)}`
-            set({ user: localUser, token: localToken, isAuthenticated: true }, false, 'login-local')
-          }
+          const data = await apiClient.post<{ user: AuthUser; accessToken?: string; token?: string }>('/auth/login', {
+            email,
+            password,
+          })
+          const token = data.accessToken || data.token || ''
+          set({ user: data.user, token, isAuthenticated: true }, false, 'login')
         },
 
         register: async (email, password, name) => {
-          try {
-            const data = await apiClient.post<{ user: AuthUser; token: string }>('/auth/register', {
-              email,
-              password,
-              name,
-            })
-            set({ user: data.user, token: data.token, isAuthenticated: true }, false, 'register')
-          } catch {
-            const localUser: AuthUser = {
-              id: `usr_${Math.random().toString(36).substring(2, 9)}`,
-              email,
-              name,
-            }
-            const localToken = `token_${Math.random().toString(36).substring(2, 10)}`
-            set(
-              { user: localUser, token: localToken, isAuthenticated: true },
-              false,
-              'register-local'
-            )
-          }
+          const data = await apiClient.post<{ user: AuthUser; accessToken?: string; token?: string }>('/auth/register', {
+            email,
+            password,
+            name,
+          })
+          const token = data.accessToken || data.token || ''
+          set({ user: data.user, token, isAuthenticated: true }, false, 'register')
         },
 
         logout: () => set({ user: null, token: null, isAuthenticated: false }, false, 'logout'),

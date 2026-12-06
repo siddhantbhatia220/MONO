@@ -75,10 +75,42 @@ export function calculateProductivityInsights(items: Item[]): ProductivityStats 
   const peakPattern = [...dayPatterns].sort((a, b) => b.count - a.count)[0]
   const peakDay = peakPattern && peakPattern.count > 0 ? peakPattern.dayOfWeek : 'Tuesday'
 
-  // 5. Active habit streak calculation
+  // 5. Active habit streak calculation (real consecutive completion days)
   const habitItems = items.filter((i) => i.type === 'habit' || i.tags?.includes('habit'))
-  const completedHabits = habitItems.filter((i) => i.status === 'completed')
-  const activeHabitStreak = completedHabits.length > 0 ? Math.min(completedHabits.length, 7) : 0
+  const completedHabits = habitItems.filter((i) => i.status === 'completed' && i.completedAt)
+
+  let activeHabitStreak = 0
+  if (completedHabits.length > 0) {
+    const completedDates = new Set(
+      completedHabits.map((i) => new Date(i.completedAt!).toISOString().slice(0, 10))
+    )
+
+    const todayStr = new Date().toISOString().slice(0, 10)
+    const yesterday = new Date()
+    yesterday.setDate(yesterday.getDate() - 1)
+    const yesterdayStr = yesterday.toISOString().slice(0, 10)
+
+    let currentCheckDate = new Date()
+    if (!completedDates.has(todayStr)) {
+      if (completedDates.has(yesterdayStr)) {
+        currentCheckDate = yesterday
+      } else {
+        currentCheckDate = new Date(0)
+      }
+    }
+
+    if (currentCheckDate.getTime() > 0) {
+      while (true) {
+        const checkStr = currentCheckDate.toISOString().slice(0, 10)
+        if (completedDates.has(checkStr)) {
+          activeHabitStreak++
+          currentCheckDate.setDate(currentCheckDate.getDate() - 1)
+        } else {
+          break
+        }
+      }
+    }
+  }
 
   // 6. Actionable algorithmic recommendations
   const recommendations: string[] = []

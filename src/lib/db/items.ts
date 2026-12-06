@@ -19,6 +19,10 @@ import {
 } from '@/lib/types/item'
 
 import { getDB } from './index'
+import { SyncManager } from '@/lib/sync/syncManager'
+import { useAuthStore } from '@/lib/store/authStore'
+import { apiClient } from '@/lib/api/apiClient'
+import { enqueueMutation } from '@/lib/sync/syncQueue'
 
 // ============================
 // Create
@@ -64,6 +68,22 @@ export async function createItem(input: CreateItemInput): Promise<Item> {
   }
 
   await db.put('items', item)
+
+  // Sync state changes
+  SyncManager.getInstance().publishLocalChange(item)
+
+  if (useAuthStore.getState().isAuthenticated) {
+    apiClient.post('/api/items', item).catch(() => {
+      void enqueueMutation({
+        id: nanoid(),
+        type: 'CREATE',
+        itemId: item.id,
+        payload: item,
+        timestamp: Date.now(),
+      })
+    })
+  }
+
   return item
 }
 
@@ -200,6 +220,22 @@ export async function updateItem(id: string, input: UpdateItemInput): Promise<It
   }
 
   await db.put('items', updated)
+
+  // Sync state changes
+  SyncManager.getInstance().publishLocalChange(updated)
+
+  if (useAuthStore.getState().isAuthenticated) {
+    apiClient.patch(`/items/${id}`, input).catch(() => {
+      void enqueueMutation({
+        id: nanoid(),
+        type: 'UPDATE',
+        itemId: id,
+        payload: input,
+        timestamp: Date.now(),
+      })
+    })
+  }
+
   return updated
 }
 
@@ -234,7 +270,9 @@ export async function reorderItems(orderedIds: string[]): Promise<void> {
     orderedIds.map(async (id, index) => {
       const item = await tx.store.get(id)
       if (item) {
-        await tx.store.put({ ...item, sortOrder: index, updatedAt: new Date().toISOString() })
+        const updated = { ...item, sortOrder: index, updatedAt: new Date().toISOString() }
+        await tx.store.put(updated)
+        SyncManager.getInstance().publishLocalChange(updated)
       }
     })
   )
@@ -264,6 +302,21 @@ export async function deleteItem(id: string): Promise<void> {
     ...subItems.map((si) => tx.objectStore('subItems').delete(si.id)),
   ])
   await tx.done
+
+  // Sync state changes
+  SyncManager.getInstance().publishLocalDelete(id)
+
+  if (useAuthStore.getState().isAuthenticated) {
+    apiClient.delete(`/items/${id}`).catch(() => {
+      void enqueueMutation({
+        id: nanoid(),
+        type: 'DELETE',
+        itemId: id,
+        payload: {},
+        timestamp: Date.now(),
+      })
+    })
+  }
 }
 
 /**

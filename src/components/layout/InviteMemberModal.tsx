@@ -10,7 +10,9 @@ import React, { useState } from 'react'
 
 import { Check, Copy, Users } from 'lucide-react'
 
+import { apiClient } from '@/lib/api/apiClient'
 import { useAppStore } from '@/lib/store/appStore'
+import { useAuthStore } from '@/lib/store/authStore'
 import { useUIStore } from '@/lib/store/uiStore'
 
 import { Button } from '@/components/ui/Button'
@@ -20,10 +22,12 @@ import { Modal } from '@/components/ui/Modal'
 export function InviteMemberModal() {
   const { activeModal, closeModal, addToast } = useUIStore()
   const { activeWorkspace } = useAppStore()
+  const { isAuthenticated } = useAuthStore()
 
   const [email, setEmail] = useState('')
   const [role, setRole] = useState<'EDITOR' | 'VIEWER'>('EDITOR')
   const [copied, setCopied] = useState(false)
+  const [loading, setLoading] = useState(false)
 
   const shareUrl =
     typeof window !== 'undefined'
@@ -37,20 +41,38 @@ export function InviteMemberModal() {
     setTimeout(() => setCopied(false), 2000)
   }
 
-  const handleInvite = (e: React.FormEvent) => {
+  const handleInvite = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!email.trim()) return
 
-    addToast({
-      message: `Invitation sent to ${email.trim()} (${role})`,
-      type: 'success',
-    })
-    setEmail('')
+    setLoading(true)
+    try {
+      if (isAuthenticated && activeWorkspace?.id) {
+        await apiClient.post(`/workspaces/${activeWorkspace.id}/members`, {
+          email: email.trim(),
+          role,
+        })
+      }
+      addToast({
+        message: `Invitation sent to ${email.trim()} (${role})`,
+        type: 'success',
+      })
+      setEmail('')
+      closeModal()
+    } catch (err: unknown) {
+      const errorMsg = err instanceof Error ? err.message : 'Failed to send invitation'
+      addToast({
+        message: errorMsg,
+        type: 'error',
+      })
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
     <Modal
-      open={activeModal === ('invite-member' as unknown as string)}
+      open={activeModal === 'invite-member'}
       onClose={closeModal}
       title="Share Workspace"
       description={`Invite members to collaborate on ${activeWorkspace?.name || 'Workspace'}`}
@@ -76,7 +98,7 @@ export function InviteMemberModal() {
             <option value="VIEWER">Can View</option>
           </select>
 
-          <Button type="submit" variant="default" size="sm" className="cursor-pointer">
+          <Button type="submit" variant="default" size="sm" loading={loading} className="cursor-pointer">
             Invite
           </Button>
         </form>

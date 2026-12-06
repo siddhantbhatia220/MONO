@@ -57,6 +57,8 @@ agents.md
 AGENTS.md
 .agents/
 .ai/
-decisions/
-scripts/
-scratch/
+# ===========================
+# Project Memory / Local Handoff
+# ===========================
+HANDOFF.md
+/handoff/

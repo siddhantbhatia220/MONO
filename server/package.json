@@ -20,6 +20,7 @@
     "@nestjs/jwt": "^10.2.0",
     "@nestjs/passport": "^10.0.3",
     "@nestjs/platform-express": "^10.3.0",
+    "@nestjs/platform-ws": "^10.4.22",
     "@nestjs/swagger": "^7.3.0",
     "@nestjs/websockets": "^10.3.0",
     "@prisma/client": "^5.9.0",
