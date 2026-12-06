@@ -38,7 +38,11 @@ export const useAuthStore = create<AuthState>()(
         setAuth: (user, token) => set({ user, token, isAuthenticated: true }, false, 'setAuth'),
 
         login: async (email, password) => {
-          const data = await apiClient.post<{ user: AuthUser; accessToken?: string; token?: string }>('/auth/login', {
+          const data = await apiClient.post<{
+            user: AuthUser
+            accessToken?: string
+            token?: string
+          }>('/auth/login', {
             email,
             password,
           })
@@ -47,7 +51,11 @@ export const useAuthStore = create<AuthState>()(
         },
 
         register: async (email, password, name) => {
-          const data = await apiClient.post<{ user: AuthUser; accessToken?: string; token?: string }>('/auth/register', {
+          const data = await apiClient.post<{
+            user: AuthUser
+            accessToken?: string
+            token?: string
+          }>('/auth/register', {
             email,
             password,
             name,

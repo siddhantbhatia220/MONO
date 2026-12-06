@@ -4,15 +4,16 @@
  * Coordinates Yjs doc updates, BroadcastChannel P2P mesh sync, server WebSockets sync,
  * local DB/Zustand store integration, and replaying queued offline mutations.
  */
+import * as Y from 'yjs'
+
+import { apiClient } from '../api/apiClient'
 import { getDB } from '../db/index'
+import { useAuthStore } from '../store/authStore'
 import { useItemStore } from '../store/itemStore'
 import { Item } from '../types/item'
-import { MonoCrdtDoc } from './yjsDoc'
 import { BitChatP2PMeshSync } from './p2pMeshSync'
-import { getQueuedMutations, dequeueMutation } from './syncQueue'
-import { apiClient } from '../api/apiClient'
-import { useAuthStore } from '../store/authStore'
-import * as Y from 'yjs'
+import { dequeueMutation, getQueuedMutations } from './syncQueue'
+import { MonoCrdtDoc } from './yjsDoc'
 
 export class SyncManager {
   private static instance: SyncManager | null = null

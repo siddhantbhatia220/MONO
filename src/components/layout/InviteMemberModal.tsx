@@ -98,7 +98,13 @@ export function InviteMemberModal() {
             <option value="VIEWER">Can View</option>
           </select>
 
-          <Button type="submit" variant="default" size="sm" loading={loading} className="cursor-pointer">
+          <Button
+            type="submit"
+            variant="default"
+            size="sm"
+            loading={loading}
+            className="cursor-pointer"
+          >
             Invite
           </Button>
         </form>
