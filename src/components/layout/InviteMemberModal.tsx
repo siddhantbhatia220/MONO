@@ -20,8 +20,10 @@ import { Input } from '@/components/ui/Input'
 import { Modal } from '@/components/ui/Modal'
 
 export function InviteMemberModal() {
-  const { activeModal, closeModal, addToast } = useUIStore()
-  const { activeWorkspace } = useAppStore()
+  const activeModal = useUIStore((state) => state.activeModal)
+  const closeModal = useUIStore((state) => state.closeModal)
+  const addToast = useUIStore((state) => state.addToast)
+  const activeWorkspace = useAppStore((state) => state.activeWorkspace)
   const { isAuthenticated } = useAuthStore()
 
   const [email, setEmail] = useState('')
@@ -111,7 +113,7 @@ export function InviteMemberModal() {
 
         {/* Copy Share Link */}
         <div className="pt-3 border-t border-zinc-100 dark:border-zinc-800">
-          <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5 flex items-center gap-1.5">
+          <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5 flex items-center gap-1.5">
             <Users className="w-3.5 h-3.5 text-zinc-400" />
             <span>Share Link</span>
           </label>

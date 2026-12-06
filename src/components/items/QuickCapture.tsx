@@ -79,9 +79,10 @@ export function QuickCapture() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
 
-  const { activeWorkspace, activeProject } = useAppStore()
-  const { upsertItem } = useItemStore()
-  const { addToast } = useUIStore()
+  const activeWorkspace = useAppStore((state) => state.activeWorkspace)
+  const activeProject = useAppStore((state) => state.activeProject)
+  const upsertItem = useItemStore((state) => state.upsertItem)
+  const addToast = useUIStore((state) => state.addToast)
 
   // Listen for the new-item event from command palette
   useEffect(() => {
@@ -172,7 +173,7 @@ export function QuickCapture() {
         <motion.div
           animate={{ rotate: focused ? 45 : 0 }}
           transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-          className="flex-shrink-0"
+          className="shrink-0"
         >
           <Plus
             size={16}
@@ -207,7 +208,7 @@ export function QuickCapture() {
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.8 }}
-              className="flex items-center gap-1.5 flex-shrink-0"
+              className="flex items-center gap-1.5 shrink-0"
             >
               {tags.slice(0, isMobile ? 1 : 2).map((tag) => (
                 <span
@@ -235,7 +236,7 @@ export function QuickCapture() {
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.8 }}
-              className="flex-shrink-0"
+              className="shrink-0"
             >
               <AlertCircle size={14} className="text-zinc-500 dark:text-zinc-400" />
             </motion.div>
@@ -249,7 +250,7 @@ export function QuickCapture() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="flex items-center gap-1 flex-shrink-0"
+              className="flex items-center gap-1 shrink-0"
             >
               <kbd
                 className="

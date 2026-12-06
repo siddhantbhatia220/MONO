@@ -16,7 +16,9 @@ import { Input } from '@/components/ui/Input'
 import { Modal } from '@/components/ui/Modal'
 
 export function AuthModal() {
-  const { activeModal, closeModal, addToast } = useUIStore()
+  const activeModal = useUIStore((state) => state.activeModal)
+  const closeModal = useUIStore((state) => state.closeModal)
+  const addToast = useUIStore((state) => state.addToast)
   const { login, register } = useAuthStore()
 
   const [mode, setMode] = useState<'login' | 'register'>('login')

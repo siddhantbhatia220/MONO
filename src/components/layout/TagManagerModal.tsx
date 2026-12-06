@@ -17,9 +17,12 @@ import { useUIStore } from '@/lib/store/uiStore'
 import { Modal } from '@/components/ui/Modal'
 
 export function TagManagerModal() {
-  const { activeModal, closeModal, addToast } = useUIStore()
-  const { activeWorkspace } = useAppStore()
-  const { items, upsertItem } = useItemStore()
+  const activeModal = useUIStore((state) => state.activeModal)
+  const closeModal = useUIStore((state) => state.closeModal)
+  const addToast = useUIStore((state) => state.addToast)
+  const activeWorkspace = useAppStore((state) => state.activeWorkspace)
+  const items = useItemStore((state) => state.items)
+  const upsertItem = useItemStore((state) => state.upsertItem)
 
   const [editingTag, setEditingTag] = useState<string | null>(null)
   const [newTagName, setNewTagName] = useState('')
@@ -56,7 +59,7 @@ export function TagManagerModal() {
       description="Rename or organize tags across your workspace."
       size="md"
     >
-      <div className="flex flex-col gap-3 py-2 max-h-[400px] overflow-y-auto">
+      <div className="flex flex-col gap-3 py-2 max-h-100 overflow-y-auto">
         {tagList.map(([tag, count]) => (
           <div
             key={tag}

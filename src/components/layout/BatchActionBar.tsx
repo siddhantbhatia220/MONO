@@ -17,8 +17,12 @@ import { useUIStore } from '@/lib/store/uiStore'
 import { ItemStatus } from '@/lib/types/item'
 
 export function BatchActionBar() {
-  const { selectedItemIds, clearSelection, addToast } = useUIStore()
-  const { items, upsertItem, removeItem } = useItemStore()
+  const selectedItemIds = useUIStore((state) => state.selectedItemIds)
+  const clearSelection = useUIStore((state) => state.clearSelection)
+  const addToast = useUIStore((state) => state.addToast)
+  const items = useItemStore((state) => state.items)
+  const upsertItem = useItemStore((state) => state.upsertItem)
+  const removeItem = useItemStore((state) => state.removeItem)
 
   const count = selectedItemIds.size
   if (count === 0) return null
@@ -71,7 +75,7 @@ export function BatchActionBar() {
         exit={{ opacity: 0, y: 30, scale: 0.95 }}
         transition={{ type: 'spring', damping: 25, stiffness: 350 }}
         className="
-          fixed bottom-20 left-1/2 -translate-x-1/2 z-[400]
+          fixed bottom-20 left-1/2 -translate-x-1/2 z-400
           flex items-center gap-3 px-4 py-2.5
           bg-zinc-900 dark:bg-white text-white dark:text-zinc-900
           rounded-2xl shadow-2xl border border-zinc-800 dark:border-zinc-200

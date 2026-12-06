@@ -20,13 +20,13 @@ interface CalendarDayCellProps {
 }
 
 export function CalendarDayCell({ date, isCurrentMonth, items }: CalendarDayCellProps) {
-  const { openItemDetail } = useUIStore()
+  const openItemDetail = useUIStore((state) => state.openItemDetail)
   const today = isToday(date)
 
   return (
     <div
       className={`
-        flex flex-col min-h-[90px] md:min-h-[110px] p-1.5 md:p-2 border border-zinc-200/60 dark:border-zinc-800/60
+        flex flex-col min-h-22.5 md:min-h-27.5 p-1.5 md:p-2 border border-zinc-200/60 dark:border-zinc-800/60
         bg-white dark:bg-zinc-950 transition-colors
         ${!isCurrentMonth ? 'opacity-35 bg-zinc-50/50 dark:bg-zinc-900/30' : ''}
       `}

@@ -12,7 +12,8 @@ import { Minimize2, Sparkles } from 'lucide-react'
 import { useUIStore } from '@/lib/store/uiStore'
 
 export function FocusModeHeader() {
-  const { focusMode, toggleFocusMode } = useUIStore()
+  const focusMode = useUIStore((state) => state.focusMode)
+  const toggleFocusMode = useUIStore((state) => state.toggleFocusMode)
 
   if (!focusMode) return null
 

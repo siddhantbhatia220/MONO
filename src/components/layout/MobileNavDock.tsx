@@ -18,8 +18,9 @@ import { useUIStore } from '@/lib/store/uiStore'
 import { ViewMode } from '@/lib/types/view'
 
 export function MobileNavDock() {
-  const { activeViewMode, setActiveViewMode } = useAppStore()
-  const { openCommandPalette } = useUIStore()
+  const activeViewMode = useAppStore((state) => state.activeViewMode)
+  const setActiveViewMode = useAppStore((state) => state.setActiveViewMode)
+  const openCommandPalette = useUIStore((state) => state.openCommandPalette)
 
   const tabs = [
     { id: ViewMode.List, label: 'List', icon: List },
@@ -36,7 +37,7 @@ export function MobileNavDock() {
   }
 
   return (
-    <div className="md:hidden fixed bottom-0 left-0 right-0 z-[200] px-3 pb-[calc(env(safe-area-inset-bottom,0px)+8px)] pt-2 bg-white/90 dark:bg-[#0c0c0e]/90 backdrop-blur-xl border-t border-zinc-200/80 dark:border-zinc-800/80 shadow-2xl">
+    <div className="md:hidden fixed bottom-0 left-0 right-0 z-200 px-3 pb-[calc(env(safe-area-inset-bottom,0px)+8px)] pt-2 bg-white/90 dark:bg-[#0c0c0e]/90 backdrop-blur-xl border-t border-zinc-200/80 dark:border-zinc-800/80 shadow-2xl">
       <div className="flex items-center justify-around max-w-md mx-auto">
         {/* View Tabs */}
         {tabs.map((tab) => {
@@ -48,7 +49,7 @@ export function MobileNavDock() {
               key={tab.id}
               type="button"
               onClick={() => setActiveViewMode(tab.id)}
-              className="relative flex flex-col items-center justify-center min-w-[48px] min-h-[44px] px-2 py-1 rounded-xl transition-colors cursor-pointer select-none"
+              className="relative flex flex-col items-center justify-center min-w-12 min-h-11 px-2 py-1 rounded-xl transition-colors cursor-pointer select-none"
               aria-label={`Switch to ${tab.label} view`}
               aria-pressed={isActive}
             >
@@ -76,13 +77,13 @@ export function MobileNavDock() {
         })}
 
         {/* Divider */}
-        <div className="w-[1px] h-6 bg-zinc-200 dark:bg-zinc-800 my-auto" />
+        <div className="w-px h-6 bg-zinc-200 dark:bg-zinc-800 my-auto" />
 
         {/* Search Action */}
         <button
           type="button"
           onClick={() => openCommandPalette()}
-          className="flex flex-col items-center justify-center min-w-[48px] min-h-[44px] px-2 py-1 rounded-xl text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors cursor-pointer"
+          className="flex flex-col items-center justify-center min-w-12 min-h-11 px-2 py-1 rounded-xl text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors cursor-pointer"
           aria-label="Open Search & Command Palette"
         >
           <Search className="w-5 h-5 text-zinc-400 dark:text-zinc-500" />

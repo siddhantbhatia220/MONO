@@ -4,7 +4,7 @@
  * MONO — List View
  * The primary item view. Virtualization-ready, animated, grouped.
  */
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react'
 
 import { AnimatePresence } from 'framer-motion'
 
@@ -25,7 +25,7 @@ const SKELETON_WIDTHS = ['45%', '72%', '38%', '60%', '55%']
 function ItemSkeleton({ index }: { index: number }) {
   return (
     <div className="flex items-center gap-3 px-2 py-2 animate-pulse">
-      <div className="w-4 h-4 rounded bg-zinc-200 dark:bg-zinc-800 flex-shrink-0" />
+      <div className="w-4 h-4 rounded bg-zinc-200 dark:bg-zinc-800 shrink-0" />
       <div
         className="h-3 rounded bg-zinc-200 dark:bg-zinc-800 flex-1"
         style={{ maxWidth: SKELETON_WIDTHS[index % SKELETON_WIDTHS.length] }}
@@ -39,29 +39,42 @@ export function ListView() {
   const [loading, setLoading] = useState(true)
   const [selectedId, setSelectedId] = useState<string | null>(null)
 
-  const { activeWorkspace, activeProject, preferences, activeFilterCriteria } = useAppStore()
-  const { openModal } = useUIStore()
+  const activeWorkspace = useAppStore((state) => state.activeWorkspace)
+  const activeProject = useAppStore((state) => state.activeProject)
+  const showCompleted = useAppStore((state) => state.preferences.showCompleted)
+  const activeFilterCriteria = useAppStore((state) => state.activeFilterCriteria)
+  const deferredFilterCriteria = useDeferredValue(activeFilterCriteria)
+  const openModal = useUIStore((state) => state.openModal)
 
-  const loadItems = useCallback(async () => {
-    if (!activeWorkspace) {
-      setRawItems([])
-      setLoading(false)
-      return
-    }
+  const loadItems = useCallback(
+    async (showLoading = true) => {
+      if (!activeWorkspace) {
+        setRawItems([])
+        setLoading(false)
+        return
+      }
 
-    setLoading(true)
-    try {
-      const fetched = await listItems({
-        workspaceId: activeWorkspace.id,
-        projectId: activeProject?.id,
-        parentId: null, // Only top-level items
-        ...(preferences.showCompleted ? {} : { status: ItemStatus.Active }),
-      })
-      setRawItems(fetched)
-    } finally {
-      setLoading(false)
-    }
-  }, [activeWorkspace, activeProject, preferences.showCompleted])
+      if (showLoading) setLoading(true)
+      try {
+        const fetched = await listItems({
+          workspaceId: activeWorkspace.id,
+          projectId: activeProject?.id,
+          parentId: null, // Only top-level items
+          ...(showCompleted ? {} : { status: ItemStatus.Active }),
+        })
+        setRawItems((currentItems) => {
+          const currentById = new Map(currentItems.map((item) => [item.id, item]))
+          return fetched.map((item) => {
+            const currentItem = currentById.get(item.id)
+            return currentItem?.updatedAt === item.updatedAt ? currentItem : item
+          })
+        })
+      } finally {
+        setLoading(false)
+      }
+    },
+    [activeWorkspace, activeProject, showCompleted]
+  )
 
   // Load on mount and when context changes.
   // Data-fetching that sets state is the correct use of useEffect.
@@ -71,13 +84,18 @@ export function ListView() {
 
   // Listen for item store updates to refresh
   useEffect(() => {
-    const unsubscribe = useItemStore.subscribe(() => {
-      void loadItems()
+    const unsubscribe = useItemStore.subscribe((state, previousState) => {
+      if (state.items !== previousState.items) {
+        void loadItems(false)
+      }
     })
     return unsubscribe
   }, [loadItems])
 
-  const items = filterItems(rawItems, activeFilterCriteria)
+  const items = useMemo(
+    () => filterItems(rawItems, deferredFilterCriteria),
+    [rawItems, deferredFilterCriteria]
+  )
 
   if (!activeWorkspace) {
     return (

@@ -29,7 +29,8 @@ interface CommandItem {
 }
 
 function useCommandItems(): CommandItem[] {
-  const { openModal, closeCommandPalette } = useUIStore()
+  const openModal = useUIStore((state) => state.openModal)
+  const closeCommandPalette = useUIStore((state) => state.closeCommandPalette)
 
   return [
     {
@@ -125,14 +126,12 @@ function highlightMatch(text: string, query: string): React.ReactNode {
 }
 
 export function CommandPalette() {
-  const {
-    commandPaletteOpen,
-    commandPaletteQuery,
-    closeCommandPalette,
-    setCommandPaletteQuery,
-    openItemDetail,
-  } = useUIStore()
-  const { activeWorkspace } = useAppStore()
+  const commandPaletteOpen = useUIStore((state) => state.commandPaletteOpen)
+  const commandPaletteQuery = useUIStore((state) => state.commandPaletteQuery)
+  const closeCommandPalette = useUIStore((state) => state.closeCommandPalette)
+  const setCommandPaletteQuery = useUIStore((state) => state.setCommandPaletteQuery)
+  const openItemDetail = useUIStore((state) => state.openItemDetail)
+  const activeWorkspace = useAppStore((state) => state.activeWorkspace)
 
   const [selectedIndex, setSelectedIndex] = useState(0)
   const [itemResults, setItemResults] = useState<Item[]>([])
@@ -262,7 +261,7 @@ export function CommandPalette() {
       {commandPaletteOpen && (
         <div
           key="command-palette-container"
-          className="fixed inset-0 z-[500] flex items-start justify-center pt-0 px-0 md:pt-[15vh] md:px-4"
+          className="fixed inset-0 z-500 flex items-start justify-center pt-0 px-0 md:pt-[15vh] md:px-4"
           role="dialog"
           aria-modal="true"
           aria-label="Command palette"
@@ -285,7 +284,7 @@ export function CommandPalette() {
             exit={isMobile ? { y: '-100%' } : { opacity: 0, scale: 0.97, y: -8 }}
             transition={{ type: 'spring', damping: 28, stiffness: 350 }}
             className="
-              relative z-10 w-full max-w-xl h-dvh md:h-auto md:max-h-[450px] flex flex-col
+              relative z-10 w-full max-w-xl h-dvh md:h-auto md:max-h-112.5 flex flex-col
               bg-white dark:bg-[#121214]
               border-b md:border border-zinc-200 dark:border-zinc-800
               rounded-none md:rounded-2xl shadow-2xl overflow-hidden
@@ -296,7 +295,7 @@ export function CommandPalette() {
             <div className="flex items-center gap-3 px-4 py-3.5 border-b border-zinc-200 dark:border-zinc-800">
               <Search
                 size={16}
-                className="text-zinc-400 dark:text-zinc-600 flex-shrink-0"
+                className="text-zinc-400 dark:text-zinc-600 shrink-0"
                 aria-hidden="true"
               />
               <input
@@ -370,7 +369,7 @@ export function CommandPalette() {
                           `}
                         >
                           {item.icon && (
-                            <span className="text-zinc-400 dark:text-zinc-600 w-4 text-center flex-shrink-0">
+                            <span className="text-zinc-400 dark:text-zinc-600 w-4 text-center shrink-0">
                               {item.icon}
                             </span>
                           )}
@@ -389,7 +388,7 @@ export function CommandPalette() {
                           {item.shortcut && (
                             <kbd
                               className="
-                              px-1.5 py-0.5 text-[10px] font-mono flex-shrink-0
+                              px-1.5 py-0.5 text-[10px] font-mono shrink-0
                               bg-zinc-100 dark:bg-zinc-900
                               text-zinc-500 dark:text-zinc-400
                               border border-zinc-200 dark:border-zinc-800
@@ -403,7 +402,7 @@ export function CommandPalette() {
                           {isSelected && (
                             <CornerDownLeft
                               size={12}
-                              className="text-zinc-400 dark:text-zinc-600 flex-shrink-0"
+                              className="text-zinc-400 dark:text-zinc-600 shrink-0"
                             />
                           )}
                         </motion.button>

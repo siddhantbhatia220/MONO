@@ -20,8 +20,9 @@ interface WorkspaceSwitcherProps {
 export function WorkspaceSwitcher({ align = 'left', collapsed = false }: WorkspaceSwitcherProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [workspaces, setWorkspaces] = useState<Workspace[]>([])
-  const { activeWorkspace, setActiveWorkspace } = useAppStore()
-  const { openModal } = useUIStore()
+  const activeWorkspace = useAppStore((state) => state.activeWorkspace)
+  const setActiveWorkspace = useAppStore((state) => state.setActiveWorkspace)
+  const openModal = useUIStore((state) => state.openModal)
 
   // Load workspaces on mount or when popover opens or when modal closes
   const loadList = async () => {
@@ -73,11 +74,11 @@ export function WorkspaceSwitcher({ align = 'left', collapsed = false }: Workspa
       >
         <ProjectIcon
           name={activeWorkspace.icon ?? 'Folder'}
-          className="w-4 h-4 flex-shrink-0 text-zinc-800 dark:text-zinc-200"
+          className="w-4 h-4 shrink-0 text-zinc-800 dark:text-zinc-200"
         />
         {!collapsed && (
           <>
-            <span className="text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-100 max-w-[120px] md:max-w-[180px] truncate">
+            <span className="text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-100 max-w-30 md:max-w-45 truncate">
               {activeWorkspace.name}
             </span>
             <ChevronDown
@@ -94,7 +95,7 @@ export function WorkspaceSwitcher({ align = 'left', collapsed = false }: Workspa
           <>
             {/* Click-outside backdrop */}
             <div
-              className="fixed inset-0 z-[190] bg-transparent"
+              className="fixed inset-0 z-190 bg-transparent"
               onClick={() => setIsOpen(false)}
               aria-hidden="true"
             />
@@ -105,7 +106,7 @@ export function WorkspaceSwitcher({ align = 'left', collapsed = false }: Workspa
               exit={{ opacity: 0, scale: 0.96, y: 4 }}
               transition={{ type: 'spring', damping: 20, stiffness: 300 }}
               className={`
-                absolute z-[200] mt-1.5 w-60 rounded-xl
+                absolute z-200 mt-1.5 w-60 rounded-xl
                 bg-white dark:bg-zinc-950
                 border border-zinc-200/80 dark:border-zinc-800/80
                 shadow-lg dark:shadow-black/40 overflow-hidden py-1.5
@@ -143,15 +144,12 @@ export function WorkspaceSwitcher({ align = 'left', collapsed = false }: Workspa
                       <div className="flex items-center gap-2.5 truncate">
                         <ProjectIcon
                           name={w.icon ?? 'Folder'}
-                          className="w-4 h-4 flex-shrink-0 text-zinc-500 dark:text-zinc-400"
+                          className="w-4 h-4 shrink-0 text-zinc-500 dark:text-zinc-400"
                         />
                         <span className="truncate">{w.name}</span>
                       </div>
                       {isActive && (
-                        <Check
-                          size={14}
-                          className="text-zinc-900 dark:text-zinc-150 flex-shrink-0"
-                        />
+                        <Check size={14} className="text-zinc-900 dark:text-zinc-150 shrink-0" />
                       )}
                     </button>
                   )

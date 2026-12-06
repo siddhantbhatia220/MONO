@@ -16,8 +16,10 @@ import { ItemStatus, Priority } from '@/lib/types/item'
 import { CustomSelect, SelectOption } from '@/components/ui/CustomSelect'
 
 export function SmartFilterBar() {
-  const { activeFilterCriteria, setActiveFilterCriteria, resetFilterCriteria, addSavedFilter } =
-    useAppStore()
+  const activeFilterCriteria = useAppStore((state) => state.activeFilterCriteria)
+  const setActiveFilterCriteria = useAppStore((state) => state.setActiveFilterCriteria)
+  const resetFilterCriteria = useAppStore((state) => state.resetFilterCriteria)
+  const addSavedFilter = useAppStore((state) => state.addSavedFilter)
 
   const handleSaveFilter = () => {
     const name = prompt('Enter a name for this saved filter (e.g. Urgent Work):')
@@ -50,7 +52,7 @@ export function SmartFilterBar() {
   return (
     <div className="flex items-center gap-2 md:gap-2.5 px-3 md:px-6 py-2.5 md:py-3 border-b border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-50/50 dark:bg-zinc-900/30 overflow-x-auto no-scrollbar flex-nowrap md:flex-wrap">
       {/* Search Input */}
-      <div className="relative flex-1 min-w-[200px] max-w-sm">
+      <div className="relative flex-1 min-w-50 max-w-sm">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
         <input
           type="text"
@@ -91,7 +93,7 @@ export function SmartFilterBar() {
             type="button"
             onClick={handleSaveFilter}
             className="
-              flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium
+              flex items-center gap-1 px-2.5 py-1.5 text-xs
               text-zinc-900 dark:text-zinc-100 bg-zinc-200 dark:bg-zinc-800
               hover:bg-zinc-300 dark:hover:bg-zinc-700
               rounded-lg transition-colors cursor-pointer font-semibold

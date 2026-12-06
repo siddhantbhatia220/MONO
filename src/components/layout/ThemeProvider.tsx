@@ -9,7 +9,8 @@ import React, { useEffect } from 'react'
 import { useAppStore } from '@/lib/store/appStore'
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const { preferences, setResolvedTheme } = useAppStore()
+  const preferences = useAppStore((state) => state.preferences)
+  const setResolvedTheme = useAppStore((state) => state.setResolvedTheme)
 
   useEffect(() => {
     const applyTheme = (theme: 'light' | 'dark') => {

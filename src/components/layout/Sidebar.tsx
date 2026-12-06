@@ -50,15 +50,16 @@ interface SidebarProps {
 }
 
 export function Sidebar({ className = '' }: SidebarProps) {
-  const { sidebarOpen, toggleSidebar, openCommandPalette, openModal } = useUIStore()
-  const {
-    activeWorkspace,
-    activeProject,
-    setActiveProject,
-    savedFilters,
-    setActiveFilterCriteria,
-    removeSavedFilter,
-  } = useAppStore()
+  const sidebarOpen = useUIStore((state) => state.sidebarOpen)
+  const toggleSidebar = useUIStore((state) => state.toggleSidebar)
+  const openCommandPalette = useUIStore((state) => state.openCommandPalette)
+  const openModal = useUIStore((state) => state.openModal)
+  const activeWorkspace = useAppStore((state) => state.activeWorkspace)
+  const activeProject = useAppStore((state) => state.activeProject)
+  const setActiveProject = useAppStore((state) => state.setActiveProject)
+  const savedFilters = useAppStore((state) => state.savedFilters)
+  const setActiveFilterCriteria = useAppStore((state) => state.setActiveFilterCriteria)
+  const removeSavedFilter = useAppStore((state) => state.removeSavedFilter)
   const isMobile = useIsMobile()
   const [projects, setProjects] = useState<Project[]>([])
 
@@ -189,7 +190,7 @@ export function Sidebar({ className = '' }: SidebarProps) {
                 `}
                 aria-label={item.label}
               >
-                <span className="flex-shrink-0 text-zinc-500 dark:text-zinc-500">{item.icon}</span>
+                <span className="shrink-0 text-zinc-500 dark:text-zinc-500">{item.icon}</span>
                 <AnimatePresence>
                   {(sidebarOpen || isMobile) && (
                     <motion.span
@@ -260,7 +261,7 @@ export function Sidebar({ className = '' }: SidebarProps) {
                     >
                       <ProjectIcon
                         name={project.icon ?? 'Folder'}
-                        className="w-3.5 h-3.5 flex-shrink-0 text-zinc-400 dark:text-zinc-500"
+                        className="w-3.5 h-3.5 shrink-0 text-zinc-400 dark:text-zinc-500"
                       />
                       <span className="truncate flex-1">{project.name}</span>
                     </button>
@@ -289,7 +290,7 @@ export function Sidebar({ className = '' }: SidebarProps) {
                       }}
                     >
                       <div className="flex items-center gap-2 truncate">
-                        <Bookmark size={13} className="text-zinc-400 flex-shrink-0" />
+                        <Bookmark size={13} className="text-zinc-400 shrink-0" />
                         <span className="truncate">{filter.name}</span>
                       </div>
 
@@ -391,7 +392,7 @@ export function Sidebar({ className = '' }: SidebarProps) {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={toggleSidebar}
-              className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[390]"
+              className="fixed inset-0 bg-black/50 backdrop-blur-sm z-390"
               aria-hidden="true"
             />
 
@@ -402,7 +403,7 @@ export function Sidebar({ className = '' }: SidebarProps) {
               exit={{ x: '-100%' }}
               transition={{ type: 'spring', damping: 28, stiffness: 280 }}
               className="
-                fixed top-0 left-0 bottom-0 z-[400] w-[280px] flex flex-col
+                fixed top-0 left-0 bottom-0 z-400 w-70 flex flex-col
                 bg-white dark:bg-[#0c0c0e]
                 border-r border-zinc-200 dark:border-zinc-800
                 overflow-hidden
@@ -438,7 +439,7 @@ export function Sidebar({ className = '' }: SidebarProps) {
       animate={{ width: sidebarWidth }}
       transition={{ type: 'spring', damping: 28, stiffness: 280 }}
       className={`
-        relative flex flex-col h-full flex-shrink-0
+        relative flex flex-col h-full shrink-0
         bg-zinc-50 dark:bg-[#0c0c0e]
         border-r border-zinc-200 dark:border-zinc-800
         overflow-hidden ${className}
@@ -448,7 +449,7 @@ export function Sidebar({ className = '' }: SidebarProps) {
     >
       {/* Header */}
       <div
-        className={`flex items-center pt-4 pb-2 min-h-[56px] border-b border-zinc-200/60 dark:border-zinc-800/60 ${sidebarOpen ? 'justify-between px-3' : 'flex-col gap-2 px-1'}`}
+        className={`flex items-center pt-4 pb-2 min-h-14 border-b border-zinc-200/60 dark:border-zinc-800/60 ${sidebarOpen ? 'justify-between px-3' : 'flex-col gap-2 px-1'}`}
       >
         <WorkspaceSwitcher align="left" collapsed={!sidebarOpen} />
         <Tooltip content={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'} shortcut="Ctrl+B">

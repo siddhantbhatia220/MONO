@@ -20,7 +20,7 @@ interface AttachmentManagerProps {
 }
 
 export function AttachmentManager({ item }: AttachmentManagerProps) {
-  const { upsertItem } = useItemStore()
+  const upsertItem = useItemStore((state) => state.upsertItem)
   const [uploading, setUploading] = useState(false)
 
   const attachments = item.attachments || []

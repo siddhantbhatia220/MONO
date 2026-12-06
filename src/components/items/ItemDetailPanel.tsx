@@ -26,8 +26,12 @@ import { CustomSelect } from '@/components/ui/CustomSelect'
 import { MarkdownEditor } from '@/components/ui/MarkdownEditor'
 
 export function ItemDetailPanel() {
-  const { detailItemId, closeItemDetail, addToast } = useUIStore()
-  const { items, upsertItem, removeItem } = useItemStore()
+  const detailItemId = useUIStore((state) => state.detailItemId)
+  const closeItemDetail = useUIStore((state) => state.closeItemDetail)
+  const addToast = useUIStore((state) => state.addToast)
+  const items = useItemStore((state) => state.items)
+  const upsertItem = useItemStore((state) => state.upsertItem)
+  const removeItem = useItemStore((state) => state.removeItem)
 
   const [item, setItem] = useState<Item | null>(null)
   const [notes, setNotes] = useState('')
@@ -236,7 +240,7 @@ export function ItemDetailPanel() {
       {item && (
         <div
           key="item-detail-drawer"
-          className="fixed inset-0 z-[280] flex items-end sm:items-stretch sm:justify-end overflow-hidden"
+          className="fixed inset-0 z-280 flex items-end sm:items-stretch sm:justify-end overflow-hidden"
           role="dialog"
           aria-modal="true"
           aria-label="Item details"
@@ -247,7 +251,7 @@ export function ItemDetailPanel() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={closeItemDetail}
-            className="fixed inset-0 bg-black/35 dark:bg-black/60 backdrop-blur-sm z-[290]"
+            className="fixed inset-0 bg-black/35 dark:bg-black/60 backdrop-blur-sm z-290"
             aria-hidden="true"
           />
 
@@ -258,7 +262,7 @@ export function ItemDetailPanel() {
             exit={{ y: '100%', opacity: 0 }}
             transition={{ type: 'spring', damping: 28, stiffness: 280 }}
             className="
-              relative z-[300] w-full sm:max-w-[460px] h-[88dvh] sm:h-full flex flex-col
+              relative z-300 w-full sm:max-w-115 h-[88dvh] sm:h-full flex flex-col
               bg-white dark:bg-[#0c0c0e]
               rounded-t-2xl sm:rounded-none
               border-t sm:border-t-0 sm:border-l border-zinc-200 dark:border-zinc-800
@@ -266,10 +270,10 @@ export function ItemDetailPanel() {
             "
           >
             {/* Mobile Sheet Grab Indicator */}
-            <div className="sm:hidden w-10 h-1 bg-zinc-300 dark:bg-zinc-700 rounded-full mx-auto mt-2.5 -mb-1 flex-shrink-0" />
+            <div className="sm:hidden w-10 h-1 bg-zinc-300 dark:bg-zinc-700 rounded-full mx-auto mt-2.5 -mb-1 shrink-0" />
 
             {/* Toolbar */}
-            <div className="flex items-center justify-between px-5 h-14 border-b border-zinc-100 dark:border-zinc-800/60 flex-shrink-0">
+            <div className="flex items-center justify-between px-5 h-14 border-b border-zinc-100 dark:border-zinc-800/60 shrink-0">
               <span className="text-[11px] font-bold tracking-wider uppercase text-zinc-400 dark:text-zinc-650">
                 Item Details
               </span>
@@ -386,7 +390,7 @@ export function ItemDetailPanel() {
                       #{t}
                       <button
                         onClick={() => handleRemoveTag(t)}
-                        className="text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 flex-shrink-0 cursor-pointer"
+                        className="text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 shrink-0 cursor-pointer"
                         aria-label={`Remove tag ${t}`}
                       >
                         <X size={10} />

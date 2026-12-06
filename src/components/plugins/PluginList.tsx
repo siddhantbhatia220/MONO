@@ -25,7 +25,7 @@ export interface PluginManifest {
 }
 
 export function PluginList() {
-  const { activeWorkspace } = useAppStore()
+  const activeWorkspace = useAppStore((state) => state.activeWorkspace)
   const currentWorkspaceId = activeWorkspace?.id || ''
   const [plugins, setPlugins] = useState<PluginManifest[]>([])
   const [activePluginIds, setActivePluginIds] = useState<Set<string>>(new Set())

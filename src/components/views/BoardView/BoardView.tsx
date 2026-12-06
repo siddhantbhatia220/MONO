@@ -20,7 +20,7 @@ interface BoardViewProps {
 }
 
 export function BoardView({ items }: BoardViewProps) {
-  const { upsertItem } = useItemStore()
+  const upsertItem = useItemStore((state) => state.upsertItem)
   const [activeColumnId, setActiveColumnId] = React.useState<string | 'all'>('all')
 
   const handleStatusChange = async (id: string, newStatus: ItemStatus) => {
@@ -60,7 +60,7 @@ export function BoardView({ items }: BoardViewProps) {
           type="button"
           onClick={() => setActiveColumnId('all')}
           className={`
-            px-3 py-1 text-xs font-semibold rounded-lg transition-colors flex-shrink-0 cursor-pointer
+            px-3 py-1 text-xs font-semibold rounded-lg transition-colors shrink-0 cursor-pointer
             ${
               activeColumnId === 'all'
                 ? 'bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900'
@@ -76,7 +76,7 @@ export function BoardView({ items }: BoardViewProps) {
             type="button"
             onClick={() => setActiveColumnId(col.id)}
             className={`
-              px-3 py-1 text-xs font-semibold rounded-lg transition-colors flex-shrink-0 cursor-pointer
+              px-3 py-1 text-xs font-semibold rounded-lg transition-colors shrink-0 cursor-pointer
               ${
                 activeColumnId === col.id
                   ? 'bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900'

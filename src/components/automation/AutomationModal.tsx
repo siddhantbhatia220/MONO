@@ -14,7 +14,8 @@ import { Input } from '../ui/Input'
 import { Modal } from '../ui/Modal'
 
 export function AutomationModal() {
-  const { activeModal, closeModal } = useUIStore()
+  const activeModal = useUIStore((state) => state.activeModal)
+  const closeModal = useUIStore((state) => state.closeModal)
   const { rules, addRule, toggleRule, deleteRule } = useAutomationStore()
 
   const [name, setName] = useState('')

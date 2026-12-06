@@ -18,8 +18,9 @@ import { useUIStore } from '@/lib/store/uiStore'
 import { Modal } from '@/components/ui/Modal'
 
 export function InsightsDashboardModal() {
-  const { activeModal, closeModal } = useUIStore()
-  const { items } = useItemStore()
+  const activeModal = useUIStore((state) => state.activeModal)
+  const closeModal = useUIStore((state) => state.closeModal)
+  const items = useItemStore((state) => state.items)
 
   const allItems = useMemo(() => Object.values(items), [items])
   const stats = useMemo(() => calculateProductivityInsights(allItems), [allItems])

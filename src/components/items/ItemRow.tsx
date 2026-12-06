@@ -4,7 +4,7 @@
  * MONO — Item Row Component
  * A single item in the list view. Animated, accessible, keyboard navigable.
  */
-import React, { useCallback, useState } from 'react'
+import React, { memo, useCallback, useState } from 'react'
 
 import { AnimatePresence, motion } from 'framer-motion'
 import { Calendar, ChevronRight, MoreHorizontal, Tag, Trash2 } from 'lucide-react'
@@ -28,7 +28,7 @@ interface ItemRowProps {
   onSelect?: (id: string) => void
 }
 
-export function ItemRow({
+export const ItemRow = memo(function ItemRow({
   item,
   depth = 0,
   hasChildren = false,
@@ -38,11 +38,15 @@ export function ItemRow({
   const [hovered, setHovered] = useState(false)
   const [expanded, setExpanded] = useState(true)
 
-  const { openItemDetail, addToast, selectedItemIds, toggleItemSelection } = useUIStore()
-  const { upsertItem, removeItem } = useItemStore()
-  const { preferences } = useAppStore()
+  const openItemDetail = useUIStore((state) => state.openItemDetail)
+  const addToast = useUIStore((state) => state.addToast)
+  const isMultiSelected = useUIStore((state) => state.selectedItemIds.has(item.id))
+  const toggleItemSelection = useUIStore((state) => state.toggleItemSelection)
+  const upsertItem = useItemStore((state) => state.upsertItem)
+  const removeItem = useItemStore((state) => state.removeItem)
+  const density = useAppStore((state) => state.preferences.density)
 
-  const isCompact = preferences.density === 'compact'
+  const isCompact = density === 'compact'
 
   const isCompleted = item.status === ItemStatus.Completed
   const overdue = item.dueDate && !isCompleted && isOverdue(item.dueDate)
@@ -74,8 +78,6 @@ export function ItemRow({
     openItemDetail(item.id)
   }, [item.id, onSelect, openItemDetail])
 
-  const isMultiSelected = selectedItemIds.has(item.id)
-
   const isMobile = useIsMobile()
 
   return (
@@ -98,7 +100,7 @@ export function ItemRow({
       role="listitem"
     >
       {/* Multi-Select Toggle */}
-      <div className="mt-1 flex-shrink-0" onClick={(e) => e.stopPropagation()}>
+      <div className="mt-1 shrink-0" onClick={(e) => e.stopPropagation()}>
         <input
           type="checkbox"
           checked={isMultiSelected}
@@ -116,7 +118,7 @@ export function ItemRow({
             e.stopPropagation()
             setExpanded(!expanded)
           }}
-          className="mt-1 text-zinc-400 dark:text-zinc-600 hover:text-zinc-800 dark:hover:text-zinc-200 transition-colors flex-shrink-0 p-1 -m-1"
+          className="mt-1 text-zinc-400 dark:text-zinc-600 hover:text-zinc-800 dark:hover:text-zinc-200 transition-colors shrink-0 p-1 -m-1"
           aria-label={expanded ? 'Collapse' : 'Expand'}
           aria-expanded={expanded}
         >
@@ -127,7 +129,7 @@ export function ItemRow({
       ) : null}
 
       {/* Checkbox */}
-      <div className="mt-1 flex-shrink-0">
+      <div className="mt-1 shrink-0">
         <Checkbox
           checked={isCompleted}
           onChange={handleToggle}
@@ -143,7 +145,7 @@ export function ItemRow({
             {/* Title */}
             <span
               className={`
-                text-sm leading-snug font-medium break-words
+                text-sm leading-snug font-medium wrap-break-word
                 ${
                   isCompleted
                     ? 'line-through text-zinc-400 dark:text-zinc-650'
@@ -208,14 +210,14 @@ export function ItemRow({
 
             {/* Priority badge */}
             {item.priority !== Priority.None && (
-              <PriorityBadge priority={item.priority} className="flex-shrink-0" />
+              <PriorityBadge priority={item.priority} className="shrink-0" />
             )}
 
             {/* Due date */}
             {item.dueDate && (
               <span
                 className={`
-                  flex items-center gap-1 text-xs flex-shrink-0
+                  flex items-center gap-1 text-xs shrink-0
                   ${
                     overdue
                       ? 'text-zinc-800 dark:text-zinc-200 font-medium'
@@ -230,7 +232,7 @@ export function ItemRow({
 
             {/* Tags */}
             {item.tags.length > 0 && (
-              <span className="flex items-center gap-1 text-xs text-zinc-550 dark:text-zinc-450 flex-shrink-0">
+              <span className="flex items-center gap-1 text-xs text-zinc-550 dark:text-zinc-450 shrink-0">
                 <Tag size={10} />
                 {item.tags.slice(0, 2).join(', ')}
                 {item.tags.length > 2 && ` +${item.tags.length - 2}`}
@@ -253,7 +255,7 @@ export function ItemRow({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.1 }}
-            className="flex items-center gap-1 flex-shrink-0 self-center"
+            className="flex items-center gap-1 shrink-0 self-center"
           >
             <button
               onClick={(e) => {
@@ -292,4 +294,4 @@ export function ItemRow({
       </AnimatePresence>
     </motion.div>
   )
-}
+})

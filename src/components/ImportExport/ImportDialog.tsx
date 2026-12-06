@@ -29,8 +29,8 @@ export function ImportDialog({ isOpen, onClose }: ImportDialogProps) {
   const [successCount, setSuccessCount] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  const { upsertItem } = useItemStore()
-  const { activeWorkspace } = useAppStore()
+  const upsertItem = useItemStore((state) => state.upsertItem)
+  const activeWorkspace = useAppStore((state) => state.activeWorkspace)
 
   const currentWorkspaceId = activeWorkspace?.id
 

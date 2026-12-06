@@ -21,7 +21,7 @@ interface BoardCardProps {
 }
 
 export function BoardCard({ item, onStatusChange }: BoardCardProps) {
-  const { openItemDetail } = useUIStore()
+  const openItemDetail = useUIStore((state) => state.openItemDetail)
   const [showMoveMenu, setShowMoveMenu] = useState(false)
   const isCompleted = item.status === ItemStatus.Completed
 

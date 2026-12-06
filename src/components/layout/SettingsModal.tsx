@@ -9,8 +9,11 @@ import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
 
 export function SettingsModal() {
-  const { activeModal, closeModal, addToast } = useUIStore()
-  const { preferences, updatePreferences } = useAppStore()
+  const activeModal = useUIStore((state) => state.activeModal)
+  const closeModal = useUIStore((state) => state.closeModal)
+  const addToast = useUIStore((state) => state.addToast)
+  const preferences = useAppStore((state) => state.preferences)
+  const updatePreferences = useAppStore((state) => state.updatePreferences)
   const [confirmReset, setConfirmReset] = useState(false)
 
   const handleThemeChange = (theme: 'light' | 'dark' | 'system') => {

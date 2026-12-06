@@ -12,8 +12,11 @@ import { Modal } from '@/components/ui/Modal'
 import { ProjectIcon } from '@/components/ui/ProjectIcon'
 
 export function CreateProjectModal() {
-  const { activeModal, closeModal, addToast } = useUIStore()
-  const { activeWorkspace, setActiveProject } = useAppStore()
+  const activeModal = useUIStore((state) => state.activeModal)
+  const closeModal = useUIStore((state) => state.closeModal)
+  const addToast = useUIStore((state) => state.addToast)
+  const activeWorkspace = useAppStore((state) => state.activeWorkspace)
+  const setActiveProject = useAppStore((state) => state.setActiveProject)
   const [name, setName] = useState('')
   const [icon, setIcon] = useState('Folder')
   const [loading, setLoading] = useState(false)

@@ -9,7 +9,7 @@
  * - Global keyboard shortcuts
  * - Command palette
  */
-import React, { useEffect, useState } from 'react'
+import React, { useDeferredValue, useEffect, useMemo, useState } from 'react'
 
 import dynamic from 'next/dynamic'
 
@@ -69,11 +69,12 @@ const QuickCapture = dynamic(
 // Toast Notification System
 // ============================
 function Toasts() {
-  const { toasts, removeToast } = useUIStore()
+  const toasts = useUIStore((state) => state.toasts)
+  const removeToast = useUIStore((state) => state.removeToast)
 
   return (
     <div
-      className="fixed bottom-6 right-6 z-[500] flex flex-col gap-2"
+      className="fixed bottom-6 right-6 z-500 flex flex-col gap-2"
       role="region"
       aria-label="Notifications"
       aria-live="polite"
@@ -98,13 +99,13 @@ function Toasts() {
             role="alert"
           >
             {toast.type === 'success' && (
-              <CheckCircle2 className="w-4 h-4 text-white dark:text-zinc-900 flex-shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-white dark:text-zinc-900 shrink-0" />
             )}
             {toast.type === 'error' && (
-              <AlertCircle className="w-4 h-4 text-white dark:text-zinc-900 flex-shrink-0" />
+              <AlertCircle className="w-4 h-4 text-white dark:text-zinc-900 shrink-0" />
             )}
             {toast.type === 'info' && (
-              <Info className="w-4 h-4 text-white dark:text-zinc-900 flex-shrink-0" />
+              <Info className="w-4 h-4 text-white dark:text-zinc-900 shrink-0" />
             )}
             <span>{toast.message}</span>
           </motion.div>
@@ -114,12 +115,28 @@ function Toasts() {
   )
 }
 
+function DataViewContent({ viewMode }: { viewMode: ViewMode }) {
+  const items = useItemStore((state) => state.items)
+  const filterCriteria = useAppStore((state) => state.activeFilterCriteria)
+  const deferredFilterCriteria = useDeferredValue(filterCriteria)
+  const filteredItems = useMemo(
+    () => filterItems(Object.values(items), deferredFilterCriteria),
+    [items, deferredFilterCriteria]
+  )
+
+  if (viewMode === ViewMode.Board) return <BoardView items={filteredItems} />
+  if (viewMode === ViewMode.Calendar) return <CalendarView items={filteredItems} />
+  if (viewMode === ViewMode.Timeline) return <TimelineView items={filteredItems} />
+  return null
+}
+
 // ============================
 // Create Workspace Modal
 // ============================
 function CreateWorkspaceModal() {
-  const { activeModal, closeModal } = useUIStore()
-  const { setActiveWorkspace } = useAppStore()
+  const activeModal = useUIStore((state) => state.activeModal)
+  const closeModal = useUIStore((state) => state.closeModal)
+  const setActiveWorkspace = useAppStore((state) => state.setActiveWorkspace)
   const [name, setName] = useState('')
   const [icon, setIcon] = useState('Folder')
   const [loading, setLoading] = useState(false)
@@ -218,7 +235,8 @@ function CreateWorkspaceModal() {
 // Keyboard Shortcuts Modal
 // ============================
 function ShortcutsModal() {
-  const { activeModal, closeModal } = useUIStore()
+  const activeModal = useUIStore((state) => state.activeModal)
+  const closeModal = useUIStore((state) => state.closeModal)
   const isMac = typeof navigator !== 'undefined' && navigator.platform.includes('Mac')
 
   const grouped = SHORTCUTS.reduce<Record<string, typeof SHORTCUTS>>((acc, s) => {
@@ -288,7 +306,8 @@ function ShortcutsModal() {
 // Plugins Modal
 // ============================
 function PluginsModal() {
-  const { activeModal, closeModal } = useUIStore()
+  const activeModal = useUIStore((state) => state.activeModal)
+  const closeModal = useUIStore((state) => state.closeModal)
   const [tab, setTab] = useState<'marketplace' | 'installed'>('marketplace')
 
   return (
@@ -332,9 +351,10 @@ function PluginsModal() {
 // Main Workspace Header
 // ============================
 function WorkspaceHeader() {
-  const { activeWorkspace, activeProject } = useAppStore()
-  const { toggleSidebar } = useUIStore()
-  const { items } = useItemStore()
+  const activeWorkspace = useAppStore((state) => state.activeWorkspace)
+  const activeProject = useAppStore((state) => state.activeProject)
+  const toggleSidebar = useUIStore((state) => state.toggleSidebar)
+  const items = useItemStore((state) => state.items)
   const isMobile = useIsMobile()
 
   if (!activeWorkspace) return null
@@ -350,7 +370,7 @@ function WorkspaceHeader() {
       px-4 md:px-8 h-14
       border-b border-zinc-200/80 dark:border-zinc-800/60
       bg-white dark:bg-[#0f0f0f]
-      flex-shrink-0
+      shrink-0
     "
     >
       <div className="flex items-center gap-3">
@@ -360,7 +380,7 @@ function WorkspaceHeader() {
             size="icon"
             onClick={toggleSidebar}
             aria-label="Open sidebar menu"
-            className="flex-shrink-0 mr-1"
+            className="shrink-0 mr-1"
           >
             <Menu size={18} />
           </Button>
@@ -370,12 +390,12 @@ function WorkspaceHeader() {
             <>
               <ProjectIcon
                 name={activeProject.icon || 'Folder'}
-                className="w-4 h-4 text-zinc-700 dark:text-zinc-300 flex-shrink-0"
+                className="w-4 h-4 text-zinc-700 dark:text-zinc-300 shrink-0"
               />
-              <h1 className="text-[15px] font-semibold tracking-tight text-zinc-900 dark:text-zinc-100 truncate max-w-[150px] md:max-w-[200px]">
+              <h1 className="text-[15px] font-semibold tracking-tight text-zinc-900 dark:text-zinc-100 truncate max-w-37.5 md:max-w-50">
                 {activeProject.name}
               </h1>
-              <span className="text-[12px] font-medium text-zinc-400 dark:text-zinc-600 flex-shrink-0">
+              <span className="text-[12px] font-medium text-zinc-400 dark:text-zinc-600 shrink-0">
                 in {activeWorkspace.name}
               </span>
             </>
@@ -387,7 +407,7 @@ function WorkspaceHeader() {
               className="
               text-[11px] font-semibold text-zinc-400 dark:text-zinc-600
               bg-zinc-100 dark:bg-zinc-900 px-2 py-0.5 rounded-full
-              flex-shrink-0 tabular-nums
+              shrink-0 tabular-nums
             "
             >
               {itemCount} {itemCount === 1 ? 'item' : 'items'}
@@ -411,7 +431,7 @@ function WorkspaceHeader() {
 // ============================
 function ProductTourMockup() {
   return (
-    <div className="w-full aspect-[16/10] rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 p-6 shadow-2xl flex flex-col justify-between select-none">
+    <div className="w-full aspect-16/10 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 p-6 shadow-2xl flex flex-col justify-between select-none">
       <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
         <div className="flex items-center gap-2">
           <span className="w-3 h-3 rounded-full bg-red-400" />
@@ -460,7 +480,7 @@ function OnboardingScreen({ onComplete }: { onComplete: () => void }) {
   const [workspaceName, setWorkspaceName] = useState('')
   const [selectedIcon, setSelectedIcon] = useState('Zap')
   const [loading, setLoading] = useState(false)
-  const { setActiveWorkspace } = useAppStore()
+  const setActiveWorkspace = useAppStore((state) => state.setActiveWorkspace)
 
   const ICONS = ['Folder', 'Zap', 'Target', 'FileText', 'Rocket', 'Leaf']
   const TEMPLATES = [
@@ -499,7 +519,7 @@ function OnboardingScreen({ onComplete }: { onComplete: () => void }) {
             repeat: Infinity,
             ease: 'easeInOut',
           }}
-          className="absolute -top-[20%] -left-[20%] w-[140%] h-[140%] opacity-40 dark:opacity-20 blur-[120px] bg-gradient-to-tr from-zinc-200 via-zinc-100 to-zinc-300 dark:from-zinc-900 dark:via-zinc-800 dark:to-zinc-950"
+          className="absolute top-[-20%] left-[-20%] w-[140%] h-[140%] opacity-40 dark:opacity-20 blur-[120px] bg-linear-to-tr from-zinc-200 via-zinc-100 to-zinc-300 dark:from-zinc-900 dark:via-zinc-800 dark:to-zinc-950"
         />
       </div>
 
@@ -700,12 +720,13 @@ function OnboardingScreen({ onComplete }: { onComplete: () => void }) {
 // App Shell
 // ============================
 function AppShell() {
-  const { toggleSidebar, openCommandPalette, openModal, setSidebarOpen, focusMode } = useUIStore()
-  const { activeViewMode, activeFilterCriteria } = useAppStore()
-  const { items } = useItemStore()
+  const toggleSidebar = useUIStore((state) => state.toggleSidebar)
+  const openCommandPalette = useUIStore((state) => state.openCommandPalette)
+  const openModal = useUIStore((state) => state.openModal)
+  const setSidebarOpen = useUIStore((state) => state.setSidebarOpen)
+  const focusMode = useUIStore((state) => state.focusMode)
+  const activeViewMode = useAppStore((state) => state.activeViewMode)
   const isMobile = useIsMobile()
-
-  const allItems = filterItems(Object.values(items), activeFilterCriteria)
 
   // Auto-close sidebar on mobile devices on initial render
   useEffect(() => {
@@ -780,18 +801,14 @@ function AppShell() {
               </div>
             )}
 
-            {activeViewMode === ViewMode.Board && <BoardView items={allItems} />}
-
-            {activeViewMode === ViewMode.Calendar && <CalendarView items={allItems} />}
-
-            {activeViewMode === ViewMode.Timeline && <TimelineView items={allItems} />}
+            {activeViewMode !== ViewMode.List && <DataViewContent viewMode={activeViewMode} />}
           </div>
 
           {/* Floating Batch Action Bar */}
           <BatchActionBar />
 
           {/* Quick Capture Bar — always visible at bottom */}
-          <div className="flex-shrink-0 border-t border-zinc-100 dark:border-zinc-800/50 bg-white/90 dark:bg-[#0f0f0f]/90 backdrop-blur-xl px-4 md:px-8 py-3 md:py-4 pb-[calc(env(safe-area-inset-bottom,0px)+64px)] md:pb-4">
+          <div className="shrink-0 border-t border-zinc-100 dark:border-zinc-800/50 bg-white/90 dark:bg-[#0f0f0f]/90 backdrop-blur-xl px-4 md:px-8 py-3 md:py-4 pb-[calc(env(safe-area-inset-bottom,0px)+64px)] md:pb-4">
             <div className="max-w-3xl mx-auto w-full">
               <QuickCapture />
             </div>
@@ -805,14 +822,17 @@ function AppShell() {
   )
 }
 
+const MemoizedAppShell = React.memo(AppShell)
+
 // ============================
 // Main Page
 // ============================
 export default function Home() {
   const [initialized, setInitialized] = useState(false)
   const [hasWorkspace, setHasWorkspace] = useState<boolean | null>(null)
-  const { setActiveWorkspace } = useAppStore()
-  const { activeModal, closeModal } = useUIStore()
+  const setActiveWorkspace = useAppStore((state) => state.setActiveWorkspace)
+  const activeModal = useUIStore((state) => state.activeModal)
+  const closeModal = useUIStore((state) => state.closeModal)
 
   useEffect(() => {
     async function init() {
@@ -855,7 +875,7 @@ export default function Home() {
             transition={{ duration: 0.3 }}
             className="h-dvh"
           >
-            <AppShell />
+            <MemoizedAppShell />
           </motion.div>
         )}
       </AnimatePresence>

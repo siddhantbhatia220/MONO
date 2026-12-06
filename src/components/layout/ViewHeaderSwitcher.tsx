@@ -21,7 +21,8 @@ const VIEW_OPTIONS = [
 ]
 
 export function ViewHeaderSwitcher() {
-  const { activeViewMode, setActiveViewMode } = useAppStore()
+  const activeViewMode = useAppStore((state) => state.activeViewMode)
+  const setActiveViewMode = useAppStore((state) => state.setActiveViewMode)
 
   return (
     <div className="flex items-center bg-zinc-100 dark:bg-zinc-900 p-0.5 rounded-lg border border-zinc-200/80 dark:border-zinc-800">

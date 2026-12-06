@@ -18,7 +18,7 @@ interface TimelineViewProps {
 }
 
 export function TimelineView({ items }: TimelineViewProps) {
-  const { openItemDetail } = useUIStore()
+  const openItemDetail = useUIStore((state) => state.openItemDetail)
 
   // Generate 14-day window starting from start of current week
   const startDate = startOfWeek(new Date(), { weekStartsOn: 1 })
@@ -27,7 +27,7 @@ export function TimelineView({ items }: TimelineViewProps) {
 
   return (
     <div className="flex-1 overflow-x-auto p-4 md:p-6">
-      <div className="min-w-[800px] border border-zinc-200 dark:border-zinc-800 rounded-2xl bg-white dark:bg-zinc-950 overflow-hidden shadow-xs">
+      <div className="min-w-200 border border-zinc-200 dark:border-zinc-800 rounded-2xl bg-white dark:bg-zinc-950 overflow-hidden shadow-xs">
         {/* Timeline Header Row (Days) */}
         <div className="grid grid-cols-14 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50">
           {timelineDays.map((day) => {
